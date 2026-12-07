@@ -66,7 +66,9 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html, body { max-width: 100%; }
+a, button { -webkit-tap-highlight-color: transparent; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
@@ -79,6 +81,7 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color .6s var(--ease), color .6s var(--ease);
 }
 ::selection { background: var(--accent); color: var(--accent-ink); }
@@ -234,7 +237,7 @@ body.menu-open .mobile-menu a:nth-child(5) { transition-delay: .2s; }
 /* ============================================================
    HERO
    ============================================================ */
-.hero { min-height: 100svh; display: flex; align-items: center; padding: 130px 0 70px; position: relative; }
+.hero { min-height: 100svh; display: flex; align-items: center; padding: 130px 0 70px; position: relative; overflow: hidden; }
 .hero .wrap { width: 100%; display: grid; grid-template-columns: 1.35fr 1fr; gap: 56px; align-items: center; }
 
 .hero-blob {
@@ -291,7 +294,7 @@ body.menu-open .mobile-menu a:nth-child(5) { transition-delay: .2s; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .now-card {
-  position: absolute; inset: 24%;
+  position: absolute; inset: 21%;
   background: var(--surface); border: 1px solid var(--line);
   border-radius: 28px; box-shadow: var(--shadow);
   padding: 26px;
@@ -301,8 +304,10 @@ body.menu-open .mobile-menu a:nth-child(5) { transition-delay: .2s; }
 .now-card .label { font-size: .66rem; }
 .now-role { font-family: var(--f-display); font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.05; }
 .now-role em { color: var(--accent); }
-.now-meta { font-family: var(--f-mono); font-size: .72rem; color: var(--ink-3); line-height: 1.7; }
-.now-meta b { color: var(--ink); font-weight: 500; }
+.now-meta { font-family: var(--f-mono); font-size: .7rem; color: var(--ink-3); line-height: 1.5; display: grid; gap: 8px; }
+.now-meta span { display: grid; gap: 1px; }
+.now-meta small { font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; }
+.now-meta b { color: var(--ink); font-weight: 500; font-size: .76rem; }
 
 .scroll-cue {
   position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
@@ -313,9 +318,34 @@ body.menu-open .mobile-menu a:nth-child(5) { transition-delay: .2s; }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
 @media (max-width: 920px) {
-  .hero .wrap { grid-template-columns: 1fr; }
-  .now { justify-self: center; max-width: 340px; }
+  .hero .wrap { grid-template-columns: 1fr; gap: 48px; }
+  .now { justify-self: center; max-width: 380px; }
   .scroll-cue { display: none; }
+}
+
+/* Phones: the orbit becomes a backdrop and the card goes full width */
+@media (max-width: 600px) {
+  .hero { min-height: auto; padding: 108px 0 56px; }
+  .hero-blob { width: 90vw; height: 90vw; right: -30vw; top: 4vh; }
+  .status { margin-bottom: 22px; font-size: .8rem; }
+  .hero h1 { font-size: clamp(2.9rem, 15vw, 4.2rem); margin-bottom: 22px; }
+  .hero-lede { margin-bottom: 30px; }
+  .hero-actions { gap: 10px; }
+  .hero-actions .btn { flex: 1 1 0; justify-content: center; padding: 15px 12px; gap: 8px; white-space: nowrap; font-size: clamp(.86rem, 3.9vw, .95rem); }
+
+  .now { aspect-ratio: auto; max-width: none; justify-self: stretch; padding: 34px 0 10px; }
+  .orbit { inset: auto; width: 250px; height: 250px; right: -70px; top: -12px; }
+  .orbit.o2 { inset: auto; width: 170px; height: 170px; right: -30px; top: 28px; }
+  .now-card {
+    position: relative; inset: auto;
+    padding: 22px 22px 20px; border-radius: 22px;
+    display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: 12px 18px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .now-card .label { grid-column: 1 / -1; }
+  .now-role { font-size: 1.7rem; align-self: end; }
+  .now-meta { align-self: end; text-align: right; }
 }
 
 /* ============================================================
@@ -472,6 +502,68 @@ section.block { padding: clamp(90px, 13vw, 160px) 0; position: relative; }
 footer { padding: 36px var(--gutter) 44px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: .84rem; color: var(--ink-3); position: relative; z-index: 2; }
 footer a { border-bottom: 1px dotted currentColor; transition: color .3s; }
 footer a:hover { color: var(--accent); }
+
+/* ============================================================
+   TOUCH + PHONE POLISH
+   ============================================================ */
+/* No sticky hover states on touch screens */
+@media (hover: none) {
+  .tile:hover, .exp-item:hover .exp-logo { transform: none; box-shadow: none; }
+  .tile:hover::after, .exp-item:hover::before { opacity: 0; transform: scaleX(0); }
+  .cert-list li:hover { padding-left: 0; color: inherit; }
+  .btn:hover::before { transform: translateY(101%); }
+  .btn-solid:hover { color: var(--bg); border-color: var(--ink); }
+  .btn-line:hover { color: var(--ink); border-color: var(--ink); }
+  .contact .btn-solid:hover { color: var(--ink); border-color: var(--bg); }
+  .btn:active { transform: scale(.97); }
+  .tile:active { transform: scale(.99); }
+}
+
+.menu-foot { display: none; }
+
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  nav { padding-top: 14px; padding-bottom: 14px; }
+  nav.scrolled { padding-top: 10px; padding-bottom: 10px; }
+  .icon-btn { width: 44px; height: 44px; }
+
+  section.block { padding: 76px 0; }
+  .sec-head { margin-bottom: 34px; }
+  .sec-head h2 { font-size: clamp(2rem, 9.5vw, 2.6rem); }
+  .about-big { font-size: 1.45rem; margin-bottom: 22px; }
+  .facts li { padding: 15px 0; }
+
+  .marquee { padding: 16px 0; }
+  .marquee-track { animation-duration: 28s; }
+  .marquee-track span { font-size: 1.35rem; padding: 0 18px; gap: 36px; }
+
+  .exp-item { padding: 34px 0; }
+  .exp-main h3 { font-size: 1.65rem; }
+  .exp-org { margin-bottom: 14px; }
+
+  .bento { gap: 12px; }
+  .tile { padding: 22px; border-radius: 20px; }
+  .tile-ico { margin-bottom: 16px; width: 40px; height: 40px; border-radius: 12px; }
+  .tile h3 { font-size: 1.3rem; margin-bottom: 12px; }
+
+  .edu-card h3 { font-size: 1.35rem; }
+  .cert-list li { font-size: 1.08rem; }
+
+  .contact { margin: 0 10px; border-radius: 26px; padding: 64px 0 56px; }
+  .contact::before { width: 120vw; height: 120vw; right: -50vw; bottom: -60vw; }
+  .contact h2 { font-size: clamp(2.4rem, 12vw, 3.2rem); margin: 20px 0 34px; }
+  .contact .btn { width: 100%; justify-content: center; }
+
+  footer { flex-direction: column; padding: 28px var(--gutter) calc(32px + env(safe-area-inset-bottom)); }
+
+  .menu-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(28px + env(safe-area-inset-bottom));
+    padding-top: 18px; border-top: 1px solid var(--line);
+    font-family: var(--f-mono); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .mobile-menu .menu-foot a { font-family: var(--f-mono); font-size: .74rem; line-height: 1; color: var(--accent); }
+}
 </style>
 </head>
 <body>
@@ -502,6 +594,10 @@ footer a:hover { color: var(--accent); }
   <a href="#skills">Skills</a>
   <a href="#education">Education</a>
   <a href="#contact">Contact</a>
+  <div class="menu-foot">
+    <span>Bengaluru, India</span>
+    <a href="https://www.linkedin.com/in/rakshithakanakanti" target="_blank" rel="noopener">LinkedIn ↗</a>
+  </div>
 </div>
 
 <main id="top">
@@ -534,7 +630,10 @@ footer a:hover { color: var(--accent); }
         <div class="now-card" id="now-card">
           <span class="label">Currently</span>
           <div class="now-role">Data Analyst<br><em>@ ADA</em></div>
-          <div class="now-meta">stack · <b>SQL · Databricks</b><br>prev. client · <b>Instamart</b></div>
+          <div class="now-meta">
+            <span><small>Stack</small><b>SQL · Databricks</b></span>
+            <span><small>Prev. client</small><b>Instamart</b></span>
+          </div>
         </div>
       </div>
     </div>
@@ -742,7 +841,7 @@ function onScroll() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   nav.classList.toggle('scrolled', y > 20);
   progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-  if (!reduceMotion && y < window.innerHeight) nowCard.style.transform = `translateY(${y * -0.08}px) rotate(${y * -0.01}deg)`;
+  if (!reduceMotion && window.innerWidth > 600 && y < window.innerHeight) nowCard.style.transform = `translateY(${y * -0.08}px) rotate(${y * -0.01}deg)`;
 }
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
@@ -754,7 +853,7 @@ const sectionObs = new IntersectionObserver(entries => {
     if (en.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
   });
 }, { rootMargin: '-45% 0px -50% 0px' });
-document.querySelectorAll('main section[id]').forEach(s => sectionObs.observe(s));
+document.querySelectorAll('main section').forEach(s => sectionObs.observe(s));
 
 /* ---------- Reveal on scroll ---------- */
 const revealObs = new IntersectionObserver(entries => {
